@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+@theme {
+  --color-vinho: #6b1a28;
+  --color-vinho-escuro: #45101a;
+  --color-vinho-suave: #8a3a47;
+  --color-texto: #5a2a32;
+  --color-texto-suave: #6e4a50;
+  --color-creme: #f7efea;
+  --color-creme-claro: #fbf6f3;
+  --color-areia: #efe1dc;
+  --color-rosado: #e8c9c3;
+
+  --font-serif: "Cormorant Garamond Variable", Georgia, serif;
+  --font-sans: "Figtree Variable", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-creme font-sans text-[17px] leading-relaxed text-vinho-escuro antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-vinho;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/* Fundo creme com textura de papel */
+.papel {
+  background-color: var(--color-creme);
+  background-image: url("./assets/papel-creme.webp");
+  background-size: cover;
+  background-position: center;
+}
