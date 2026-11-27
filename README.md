@@ -1,86 +1,50 @@
-# Site — Carla Lima · Storymaker
+# Carla Lima · Portfolio
 
-Página única (link na bio) feita com **Vite + React + TypeScript + Tailwind CSS 4**.
-É um site estático: sem back-end, todo o contato vai para o WhatsApp.
+A mobile-first, link-in-bio landing page for Carla Lima, an event storymaker in Belém, Brazil. It turns Instagram visitors into WhatsApp booking requests.
 
-Desenho de referência: https://claude.ai/artifact/YUgzvaejbEw2nPeKTuM2BD
+**Live:** [bycarlalima.pages.dev](https://bycarlalima.pages.dev)
 
-## Rodar no computador
+## Screenshot
 
-Precisa do Node 20 ou mais novo.
+![Home page](docs/screenshot-home.png)
+
+## Stack
+
+- **Vite + React 19 + TypeScript**
+- **Tailwind CSS 4**, with the brand colors and fonts defined as theme tokens
+- **Fontsource**, with fonts self-hosted instead of loaded from Google Fonts
+- **Cloudflare Pages** for hosting, with every push to `main` deployed automatically
+
+There is no backend. Every call to action is a `wa.me` link with a pre-filled message.
+
+## Run locally
+
+Requires Node 20+.
 
 ```bash
 npm install
-npm run dev       # abre em http://localhost:5173
+npm run dev       # http://localhost:5180
+npm run build     # type-check + production build to dist/
+npm run preview   # serve the production build
 ```
 
-```bash
-npm run build     # checa os tipos e gera a pasta dist/
-npm run preview   # serve a versão de produção para testar
-```
+## Decisions
 
-## Estrutura
+**Static site, not Wix or WordPress.** The page has one job: show the work and get the visitor to message Carla on WhatsApp. It needs no database, login or admin panel, so a builder or CMS would add a monthly fee, plugin updates and a security surface without giving the business anything in return. As a static build on a CDN, it costs nothing to host, opens fast on the phones Instagram traffic comes from, and has nothing on the server to patch. The trade-off is that Carla can't edit it in a visual editor. The next decision covers that.
+
+**All content lives in one typed file.** Contact details, packages, prices, videos and testimonials are data in `src/content.ts`. The components only render that data. A price change is a one-line edit that TypeScript checks at build time, with no component code to touch. Sections adapt to the data: the testimonials section stays hidden until the first real testimonial is added, and video cards show "coming soon" until a file is added.
+
+**Built for slow mobile connections.** Videos use `preload="none"` and only download when someone presses play. Content images are WebP. Scroll animations use a single `IntersectionObserver` and are turned off for users who prefer reduced motion.
+
+## Project structure
 
 ```
 src/
-  content.ts          ← TODO o conteúdo: contato, pacotes, preços, vídeos, depoimentos
-  lib/whatsapp.ts     ← links do WhatsApp com mensagem pronta
-  index.css           ← cores e fontes da marca (tema do Tailwind)
-  components/
-    Topo.tsx          ← menu + título + showreel
-    FaixaEventos.tsx  ← faixa vinho com os tipos de evento
-    Trabalhos.tsx     ← 4 vídeos verticais
-    ComoFunciona.tsx  ← antes, durante e depois
-    Sobre.tsx         ← "Prazer, Carla Lima"
-    Pacotes.tsx       ← pacotes com botão "Quero esse"
-    Depoimentos.tsx   ← só aparece quando houver depoimentos
-    ChamadaFinal.tsx  ← chamada final + rodapé
-    CardVideo.tsx     ← card de vídeo 9:16
-    Secao.tsx         ← título de seção e container padrão
-    Icones.tsx        ← ícones em SVG
-  assets/             ← monograma, foto e textura de papel (WebP)
-public/               ← favicon, imagem de compartilhamento e vídeos
+  content.ts      # all site content (single source of truth)
+  lib/            # WhatsApp links, scroll animations
+  components/     # one component per page section
+  assets/         # logo, photo, paper texture (WebP)
+public/           # favicon, Open Graph image, videos
 ```
 
-## Atualizar o conteúdo
-
-Quase tudo se muda em **`src/content.ts`**:
-
-- **Preços e pacotes:** listas `pacotes` e `avulsos`, e `anoDosValores`
-- **Depoimentos:** adicione itens em `depoimentos`. A seção aparece sozinha quando houver pelo menos um. Use falas reais, com autorização.
-- **WhatsApp e Instagram:** objeto `contato`
-- **Mensagens prontas do WhatsApp:** `src/lib/whatsapp.ts`
-
-## Adicionar os vídeos
-
-1. Comprima o vídeo (vertical, 720 px de largura costuma bastar):
-
-   ```bash
-   ffmpeg -i original.mov -vf "scale=720:-2" -c:v libx264 -preset veryfast -crf 26 \
-     -c:a aac -b:a 96k -movflags +faststart showreel.mp4
-   ```
-
-2. Salve em `public/videos/` (ex.: `public/videos/showreel.mp4`).
-3. Em `content.ts`, preencha o campo `video` (ex.: `video: '/videos/showreel.mp4'`). Opcional: `poster` com uma imagem de capa.
-
-Os vídeos só carregam quando a pessoa aperta o play, então não pesam na abertura da página.
-Se os arquivos ficarem grandes demais (muitos MB), vale hospedar em um serviço de vídeo e colocar o link no mesmo campo.
-
-## Publicar
-
-1. Suba o projeto para um repositório no GitHub.
-2. Na Vercel (ou Netlify / Cloudflare Pages), importe o repositório. A plataforma reconhece o Vite:
-   - Build: `npm run build`
-   - Pasta de saída: `dist`
-3. Cada `git push` publica a nova versão automaticamente.
-4. Domínio: registre um `.com.br` no Registro.br e aponte para a hospedagem (a plataforma mostra os registros DNS).
-
-## Antes de publicar
-
-- [ ] Showreel em `public/videos/` e no `showreel` do `content.ts`
-- [ ] 4 vídeos de eventos (com autorização dos clientes)
-- [ ] Foto da Carla em alta resolução no lugar de `src/assets/foto-carla.webp`
-- [ ] Depoimentos reais (opcional; a seção fica escondida até lá)
-- [ ] Conferir preços do ano em `content.ts`
-
-Enquanto não houver vídeo, cada card mostra "Vídeo em breve".
+A content-editing guide in Portuguese, written for the client, is in [MANUTENCAO.md](MANUTENCAO.md).
